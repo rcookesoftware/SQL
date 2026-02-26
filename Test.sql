@@ -1,2 +1,3 @@
-create database if not exists test;
-use test;
+DROP DATABASE IF EXISTS test;
+CREATE DATABASE test;
+USE test;
