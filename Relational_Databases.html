@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Database Systems — Revision Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EAEEF4;
+    --surface:#FFFFFF;
+    --surface-2:#F4F7FB;
+    --ink:#161E2E;
+    --muted:#5B6577;
+    --faint:#8A93A3;
+    --line:#D6DCE6;
+    --teal:#0E7C86;
+    --teal-deep:#0A5A62;
+    --teal-wash:#E1F1F2;
+    --amber:#A1620A;
+    --amber-wash:#F7ECD9;
+    --good:#1F7A4D;
+    --good-wash:#E2F1E9;
+    --bad:#B23A32;
+    --bad-wash:#F7E5E3;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(22,30,46,.05),0 8px 24px rgba(22,30,46,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:'IBM Plex Sans',system-ui,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.55;
+    min-height:100vh;
+    letter-spacing:.005em;
+  }
+  code,pre,.mono{font-family:'IBM Plex Mono',monospace}
+
+  /* ---------- Shell ---------- */
+  .wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+  header.top{
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#fff, #fbfcfe);
+    position:sticky;top:0;z-index:20;
+  }
+  .top-inner{display:flex;align-items:center;gap:20px;padding:14px 20px;max-width:1160px;margin:0 auto;flex-wrap:wrap}
+  .brand{display:flex;flex-direction:column;line-height:1.15}
+  .brand .kicker{font-family:'IBM Plex Mono';font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--teal);font-weight:600}
+  .brand h1{font-family:'Space Grotesk';font-size:20px;font-weight:700;letter-spacing:-.01em}
+  .modes{display:flex;gap:4px;margin-left:auto;background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:4px}
+  .modes button{
+    font-family:'IBM Plex Mono';font-size:12.5px;font-weight:500;letter-spacing:.04em;
+    border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:8px;cursor:pointer;transition:.15s;
+  }
+  .modes button:hover{color:var(--ink)}
+  .modes button.on{background:var(--ink);color:#fff}
+
+  .layout{display:grid;grid-template-columns:266px 1fr;gap:26px;padding:26px 20px 80px;max-width:1160px;margin:0 auto}
+
+  /* ---------- Topic index ---------- */
+  nav.index{position:sticky;top:78px;align-self:start;max-height:calc(100vh - 100px);overflow:auto}
+  .index h2{font-family:'IBM Plex Mono';font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin:2px 0 10px 8px;font-weight:600}
+  .topic-btn{
+    display:flex;gap:11px;align-items:baseline;width:100%;text-align:left;border:0;background:transparent;
+    padding:9px 10px;border-radius:9px;cursor:pointer;color:var(--muted);transition:.12s;margin-bottom:1px;
+  }
+  .topic-btn:hover{background:var(--surface)}
+  .topic-btn.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+  .topic-btn .tcode{font-family:'IBM Plex Mono';font-size:11px;font-weight:600;color:var(--teal);min-width:26px}
+  .topic-btn.on .tcode{color:var(--teal)}
+  .topic-btn .tname{font-size:13.5px;font-weight:500;line-height:1.3}
+
+  /* ---------- Content ---------- */
+  main{min-width:0}
+  .topic-head{margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  .topic-head .eyebrow{font-family:'IBM Plex Mono';font-size:12px;letter-spacing:.06em;color:var(--muted);font-weight:500}
+  .topic-head .eyebrow b{color:var(--teal)}
+  .topic-head h2{font-family:'Space Grotesk';font-size:29px;font-weight:700;letter-spacing:-.02em;margin-top:4px;line-height:1.1}
+  .topic-head p.sub{color:var(--muted);font-size:14.5px;margin-top:7px;max-width:64ch}
+
+  /* Notes */
+  .notes{display:flex;flex-direction:column;gap:14px}
+  .note-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+  .note-card h3{font-family:'Space Grotesk';font-size:15px;font-weight:600;letter-spacing:-.01em;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .note-card h3::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--teal);display:inline-block}
+  .note-card ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+  .note-card li{position:relative;padding-left:18px;font-size:14px;color:#25303f}
+  .note-card li::before{content:"▸";position:absolute;left:0;color:var(--faint);font-size:12px;top:1px}
+  .note-card li b{color:var(--ink);font-weight:600}
+  .note-card li .tag{font-family:'IBM Plex Mono';font-size:11.5px;background:var(--teal-wash);color:var(--teal-deep);padding:1px 6px;border-radius:5px;font-weight:500}
+  .warn{background:var(--amber-wash);border-color:#E9D6B0}
+  .warn h3::before{background:var(--amber)}
+  pre.sql{background:#141b28;color:#e7ecf3;border-radius:10px;padding:13px 15px;overflow-x:auto;font-size:12.5px;line-height:1.6;margin-top:4px}
+  pre.sql .k{color:#7fd3d9}.pre-label{font-family:'IBM Plex Mono';font-size:11px;color:var(--faint);margin:2px 0 5px;letter-spacing:.05em}
+
+  table.matrix{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px;overflow:hidden;border-radius:10px}
+  table.matrix th,table.matrix td{border:1px solid var(--line);padding:8px 10px;text-align:center}
+  table.matrix th{background:var(--surface-2);font-family:'IBM Plex Mono';font-size:11px;letter-spacing:.02em;font-weight:600;color:var(--muted)}
+  table.matrix td:first-child,table.matrix th:first-child{text-align:left;font-weight:600}
+  .cell-poss{background:var(--bad-wash);color:var(--bad);font-weight:500}
+  .cell-prev{background:var(--good-wash);color:var(--good);font-weight:500}
+  .cell-part{background:var(--amber-wash);color:var(--amber);font-weight:500;font-size:11.5px}
+
+  /* Flashcards */
+  .fc-stage{display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:6px}
+  .fc-counter{font-family:'IBM Plex Mono';font-size:12px;color:var(--muted);letter-spacing:.05em}
+  .fc-counter b{color:var(--teal)}
+  .flashcard{
+    width:100%;max-width:620px;min-height:290px;perspective:1600px;cursor:pointer;
+  }
+  .fc-inner{position:relative;width:100%;min-height:290px;transition:transform .5s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+  .flashcard.flipped .fc-inner{transform:rotateY(180deg)}
+  .fc-face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border-radius:18px;padding:34px;display:flex;flex-direction:column;justify-content:center;box-shadow:var(--shadow);
+  }
+  .fc-front{background:var(--surface);border:1px solid var(--line)}
+  .fc-back{background:var(--ink);color:#eef2f8;transform:rotateY(180deg);border:1px solid var(--ink)}
+  .fc-face .lbl{font-family:'IBM Plex Mono';font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:14px;font-weight:600}
+  .fc-front .lbl{color:var(--teal)}
+  .fc-back .lbl{color:#6fd3da}
+  .fc-front .q{font-family:'Space Grotesk';font-size:21px;font-weight:600;line-height:1.35;letter-spacing:-.01em}
+  .fc-back .a{font-size:15px;line-height:1.6}
+  .fc-back .a b{color:#a5e8ed;font-weight:600}
+  .fc-hint{font-family:'IBM Plex Mono';font-size:11px;color:var(--faint);letter-spacing:.04em}
+  .fc-nav{display:flex;gap:10px;align-items:center}
+  .fc-nav button{
+    font-family:'IBM Plex Mono';font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    padding:9px 18px;border-radius:9px;cursor:pointer;transition:.14s;font-weight:500;
+  }
+  .fc-nav button:hover{border-color:var(--teal);color:var(--teal)}
+  .fc-nav button:disabled{opacity:.4;cursor:default;border-color:var(--line);color:var(--muted)}
+  .fc-nav button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .fc-nav button.primary:hover{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
+
+  /* Quiz */
+  .quiz{max-width:660px}
+  .q-progress{font-family:'IBM Plex Mono';font-size:12px;color:var(--muted);margin-bottom:14px;letter-spacing:.04em;display:flex;justify-content:space-between}
+  .q-progress b{color:var(--teal)}
+  .q-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+  .q-text{font-family:'Space Grotesk';font-size:18.5px;font-weight:600;line-height:1.4;letter-spacing:-.01em;margin-bottom:18px}
+  .q-opts{display:flex;flex-direction:column;gap:9px}
+  .q-opt{
+    text-align:left;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:13px 15px;
+    font-size:14px;cursor:pointer;transition:.13s;color:#25303f;display:flex;gap:11px;align-items:flex-start;font-family:inherit;
+  }
+  .q-opt .key{font-family:'IBM Plex Mono';font-size:12px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:5px;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+  .q-opt:hover:not(:disabled){border-color:var(--teal);background:var(--teal-wash)}
+  .q-opt.correct{background:var(--good-wash);border-color:var(--good);color:#123}
+  .q-opt.correct .key{background:var(--good);color:#fff;border-color:var(--good)}
+  .q-opt.wrong{background:var(--bad-wash);border-color:var(--bad)}
+  .q-opt.wrong .key{background:var(--bad);color:#fff;border-color:var(--bad)}
+  .q-opt:disabled{cursor:default}
+  .q-explain{margin-top:15px;padding:13px 15px;background:var(--teal-wash);border-radius:10px;font-size:13.5px;color:var(--teal-deep);line-height:1.55;display:none}
+  .q-explain.show{display:block}
+  .q-explain b{color:var(--teal-deep)}
+  .q-foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+  .q-score{font-family:'IBM Plex Mono';font-size:13px;color:var(--muted)}
+  .q-score b{color:var(--ink)}
+  .q-next{font-family:'IBM Plex Mono';font-size:13px;background:var(--ink);color:#fff;border:0;padding:10px 20px;border-radius:9px;cursor:pointer;font-weight:500}
+  .q-next:hover{background:var(--teal-deep)}
+  .q-next:disabled{opacity:.4;cursor:default}
+  .quiz-done{text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:44px 24px;box-shadow:var(--shadow)}
+  .quiz-done .big{font-family:'Space Grotesk';font-size:48px;font-weight:700;color:var(--teal);letter-spacing:-.02em}
+  .quiz-done p{color:var(--muted);margin-top:6px}
+  .quiz-done button{margin-top:20px;font-family:'IBM Plex Mono';font-size:13px;background:var(--ink);color:#fff;border:0;padding:11px 22px;border-radius:9px;cursor:pointer}
+
+  footer{text-align:center;font-family:'IBM Plex Mono';font-size:11px;color:var(--faint);padding:24px;letter-spacing:.04em}
+
+  @media (max-width:820px){
+    .layout{grid-template-columns:1fr;gap:16px}
+    nav.index{position:static;max-height:none;overflow:visible;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:12px}
+    .index .topic-list{display:flex;overflow-x:auto;gap:4px;padding-bottom:2px}
+    .topic-btn{flex-direction:column;gap:2px;min-width:120px;white-space:normal}
+    .top-inner{gap:12px}
+    .modes{width:100%;margin-left:0}
+    .modes button{flex:1}
+    .brand h1{font-size:17px}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <span class="kicker">Relational Database Systems</span>
+      <h1>Revision Deck</h1>
+    </div>
+    <div class="modes" role="tablist">
+      <button data-mode="notes" class="on">Notes</button>
+      <button data-mode="cards">Flashcards</button>
+      <button data-mode="quiz">Quiz</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="index">
+    <h2>Module Sequence</h2>
+    <div class="topic-list" id="topicList"></div>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<footer>Built from your 18 module PDFs · MySQL / InnoDB focus · click a card or press space to flip · ← → to navigate</footer>
+
+<script>
+/* ============================================================
+   CONTENT — sourced from the module PDFs
+   ============================================================ */
+const TOPICS = [
+{
+  code:"01", title:"Abstraction Layers & Data Modelling",
+  sub:"How a conceptual design becomes a working database, and the E/R model that gets you there.",
+  notes:[
+    {h:"Logical vs Physical layer", items:[
+      "<b>Logical layer:</b> <i>what</i> data is stored and how it relates conceptually. High abstraction, independent of the DBMS. Examples: schema diagrams, relationships, constraints, views.",
+      "<b>Physical layer:</b> <i>how</i> data is stored, accessed and optimised. Low-level, DBMS-specific, tied to hardware. Examples: indexes, partitions, file storage, data types.",
+      "Users reach the logical layer via SQL (GUI, Workbench, phpMyAdmin, CLI, app code); the DBA works with the physical storage — data files, index files and many log files."
+    ]},
+    {h:"The E/R Model", items:[
+      "<b>Data modelling</b> = analysing every data type a system collects/produces and the relationships between them, as a visual representation.",
+      "<b>Entity</b> = a thing; <b>Property/Attribute</b> = describes an entity; <b>Relationship</b> = an association between entities.",
+      "<b>Cardinality</b> = max number of relationships between entities: <span class='tag'>1:1</span> <span class='tag'>1:M</span> <span class='tag'>M:M</span>."
+    ]},
+    {h:"Transformation to tables (once normalised!)", items:[
+      "Entities → <b>Tables</b>",
+      "Properties → <b>Columns</b>",
+      "Relationships → <b>Foreign Keys</b>"
+    ]}
+  ],
+  cards:[
+    {q:"Logical vs physical layer — what does each focus on?",a:"<b>Logical:</b> what data is stored and how it relates conceptually (high abstraction, DBMS-independent). <b>Physical:</b> how data is stored, accessed and optimised (low-level, DBMS- and hardware-specific)."},
+    {q:"Give two examples of artefacts at each layer.",a:"<b>Logical:</b> schema diagrams, relationships, constraints, views. <b>Physical:</b> indexes, partitions, file storage, data types."},
+    {q:"What is cardinality?",a:"The maximum number of possible relationships between entities — e.g. one-to-one, one-to-many, many-to-many."},
+    {q:"How does an E/R model transform into a database?",a:"Entities → tables, properties → columns, relationships → foreign keys — but only <b>once normalised</b>."},
+    {q:"Which data model is most popular for relational DBMS?",a:"The <b>Entity-Relationship (E/R) model</b>."}
+  ],
+  quiz:[
+    {q:"Indexes, partitions and data types belong to which layer?",o:["Logical layer","Physical layer","Application layer","View layer"],a:1,e:"These are physical-layer concerns — how data is stored and optimised, tied to the DBMS and hardware."},
+    {q:"In the E/R-to-database transformation, a relationship becomes a…",o:["Column","Table","Foreign key","Trigger"],a:2,e:"Entities → tables, properties → columns, relationships → foreign keys (once the design is normalised)."},
+    {q:"'Student takes Module' where a student takes many modules and a module has many students is which cardinality?",o:["One-to-one","One-to-many","Many-to-many","Zero-to-one"],a:2,e:"Both sides are 'many', so it is a many-to-many (M:M) relationship."}
+  ]
+},
+{
+  code:"1", title:"Data Types",
+  sub:"Choosing the right column type is a physical-layer decision that affects storage and optimisation.",
+  notes:[
+    {h:"Why data types matter", items:[
+      "A data type determines the <b>possible values</b>, the <b>operations</b> allowed, and the <b>storage method</b> for a column.",
+      "Important for DB optimisation. Three main groups: <b>Numeric</b>, <b>Date & Time</b>, and <b>String</b>."
+    ]},
+    {h:"Key string types", items:[
+      "<b>CHAR(size):</b> fixed-length, padded with spaces to <i>size</i>.",
+      "<b>VARCHAR(size):</b> variable-length, <i>size</i> is the maximum length.",
+      "<b>BLOB:</b> Binary Large Object, up to 65,535 bytes — pdfs, images, audio, video.",
+      "<b>ENUM:</b> a string with exactly <b>one</b> value from a defined list.",
+      "<b>SET:</b> a string with <b>0 or more</b> values from a defined list."
+    ]}
+  ],
+  cards:[
+    {q:"Three things a data type determines?",a:"The possible <b>values</b>, the <b>operations</b> that can be performed, and the <b>storage method</b>."},
+    {q:"CHAR vs VARCHAR?",a:"<b>CHAR(size)</b> is fixed-length and space-padded to size. <b>VARCHAR(size)</b> is variable-length where size is the maximum."},
+    {q:"What is a BLOB and its size limit?",a:"A <b>Binary Large Object</b> — up to <b>65,535 bytes</b>. Stores binary data like pdfs, images, audio and video."},
+    {q:"ENUM vs SET?",a:"<b>ENUM</b> holds exactly one value from a list; <b>SET</b> holds zero or more values from a list."},
+    {q:"The three main data type groups?",a:"Numeric, Date & Time, and String."}
+  ],
+  quiz:[
+    {q:"Which type is fixed-length and padded with spaces?",o:["VARCHAR","CHAR","BLOB","ENUM"],a:1,e:"CHAR(size) is fixed-length and padded with spaces up to the defined length."},
+    {q:"You need a column that can hold several tags chosen from a fixed list. Which type?",o:["ENUM","CHAR","SET","BLOB"],a:2,e:"SET allows 0 or more values from a list; ENUM would only allow one."},
+    {q:"A BLOB can store up to how many bytes?",o:["255","4,096","65,535","16,777,215"],a:2,e:"A BLOB holds up to 65,535 bytes of binary data."}
+  ]
+},
+{
+  code:"2", title:"Storage Engine & Pages",
+  sub:"The physical-layer component that manages on-disk and in-memory structures.",
+  notes:[
+    {h:"Storage engine", items:[
+      "Manages in-memory and on-disk data structures. MySQL supports several engines.",
+      "<b>InnoDB:</b> transactions, row-level locking, foreign keys — guarantees ACID.",
+      "<b>MyISAM:</b> fast reads; no transactions/FKs; stores data in insert order (does not enforce PK ordering on disk)."
+    ]},
+    {h:"The database page", items:[
+      "The <b>page</b> is the smallest unit of database storage. A single page holds multiple storage blocks.",
+      "Page size depends on the engine — <b>InnoDB uses 16&nbsp;KB</b>.",
+      "Pages store records, indexes and metadata."
+    ]}
+  ],
+  cards:[
+    {q:"What does a storage engine do?",a:"Manages the in-memory and on-disk data structures for the database. It's a component of the physical layer."},
+    {q:"InnoDB vs MyISAM — key differences?",a:"<b>InnoDB:</b> transactions, row-level locking, foreign keys, ACID. <b>MyISAM:</b> fast reads, no transactions/FKs, stores rows in insert order."},
+    {q:"What is a database page and how big is it in InnoDB?",a:"The smallest unit of database storage, holding records, indexes and metadata. <b>InnoDB pages are 16&nbsp;KB</b>."},
+    {q:"Which engine guarantees ACID?",a:"<b>InnoDB.</b>"}
+  ],
+  quiz:[
+    {q:"The InnoDB page size is:",o:["4 KB","8 KB","16 KB","64 KB"],a:2,e:"InnoDB uses a 16 KB page — the smallest unit of storage for records, indexes and metadata."},
+    {q:"Which engine supports foreign keys and row-level locking?",o:["MyISAM","InnoDB","Both equally","Neither"],a:1,e:"InnoDB supports transactions, row-level locking and foreign keys; MyISAM is optimised for fast reads."},
+    {q:"MyISAM stores table data…",o:["Ordered by primary key on disk","In the order it is inserted","Ordered by a secondary index","Randomly across pages"],a:1,e:"MyISAM stores data in insert order and does not enforce PK ordering on disk, which optimises sequential reads."}
+  ]
+},
+{
+  code:"3", title:"Indexes",
+  sub:"The single most powerful way to improve query performance — usually B+ trees.",
+  notes:[
+    {h:"How MySQL indexes work", items:[
+      "Without an index MySQL iterates through the <b>entire table</b> to find data.",
+      "MySQL indexes are nearly always <b>B+ trees</b> — 'a binary search tree with rules', time complexity <span class='tag'>O(log n)</span>, typically ~100 child nodes per node.",
+      "<b>Data flow:</b> directory (B+ tree) page loaded into RAM → tree traversed in RAM → disk location read from a pointer → DB page read into RAM → data accessed."
+    ]},
+    {h:"Secondary indexes", items:[
+      "Multiple secondary indexes can be created manually, and can use non-key fields.",
+      "Stored in <span class='tag'>.MYI</span> for MyISAM and <span class='tag'>.ibd</span> for InnoDB.",
+      "MyISAM keeps only ever <b>one primary index</b>, based on the PK."
+    ]},
+    {h:"Performance — 1M rows, 100 rows/page (= 10,000 pages)", items:[
+      "<b>Non-indexed unique field:</b> ~5,000 disk reads on average for a random row.",
+      "<b>Non-indexed non-unique field:</b> 10,000 reads — every page must be scanned.",
+      "<b>B+ tree index:</b> log₁₀₀(1,000,000) = 3 → 3 index reads + 1 data read = <b>4 total</b>."
+    ]}
+  ],
+  cards:[
+    {q:"What structure are MySQL indexes almost always stored as, and what is the time complexity?",a:"<b>B+ trees</b> ('a binary search tree with rules'), with time complexity <b>O(log n)</b> and typically ~100 child nodes per node."},
+    {q:"What happens to query performance without an index?",a:"MySQL must iterate through the <b>entire table</b> to find the relevant data — every page scanned."},
+    {q:"Where are secondary indexes stored for MyISAM vs InnoDB?",a:"<b>.MYI</b> file for MyISAM, <b>.ibd</b> file for InnoDB. They can use non-key fields."},
+    {q:"For 1M rows at 100 rows/page, how many reads does a B+ tree index need to find one row?",a:"<b>4 total</b>: log₁₀₀(1,000,000)=3 index disk reads plus 1 data disk read."},
+    {q:"Walk through the index data flow.",a:"1) Directory (B+ tree) page loaded into RAM, 2) traversal done in RAM, 3) disk location read from the pointer, 4) DB page read into RAM, 5) data accessed."}
+  ],
+  quiz:[
+    {q:"Using a B+ tree index on a 1M-row table (100 rows/page), roughly how many disk reads to fetch one row?",o:["1","4","5,000","10,000"],a:1,e:"log₁₀₀(1,000,000)=3 index reads + 1 data read = 4. Compare with ~5,000 for a non-indexed unique field."},
+    {q:"A secondary index for an InnoDB table is stored in which file?",o:[".MYI",".frm",".ibd",".log"],a:2,e:"InnoDB stores secondary indexes in the .ibd file; MyISAM uses .MYI."},
+    {q:"Scanning a non-indexed, non-unique field on a 10,000-page table takes about how many reads?",o:["3","4","5,000","10,000"],a:3,e:"Every page must be scanned because matches could be anywhere — 10,000 reads."}
+  ]
+},
+{
+  code:"02", title:"Normalisation",
+  sub:"Organising data into tables to reduce redundancy and prevent anomalies.",
+  notes:[
+    {h:"The idea", items:[
+      "Normalisation reduces redundancy and improves data integrity by applying a series of rules called <b>Normal Forms</b>.",
+      "Goals: reduce duplicate data, prevent <b>insertion/update/deletion anomalies</b>, and structure data into smaller related tables.",
+      "Forms build on each other: <span class='tag'>1NF</span> <span class='tag'>2NF</span> <span class='tag'>3NF</span> <span class='tag'>BCNF</span> <span class='tag'>4NF</span> <span class='tag'>5NF</span>."
+    ]},
+    {h:"2NF and 3NF", items:[
+      "<b>2NF:</b> in 1NF and no partial dependency — with a composite PK (e.g. emp_id + skill_id), attributes that depend on only part of the key (fname, sname depend only on emp_id) violate 2NF.",
+      "<b>3NF:</b> 2NF is satisfied and every non-key attribute is functionally dependent on the PK (no transitive dependency, e.g. department location split into its own Department table)."
+    ]},
+    {h:"Trade-off", items:[
+      "Higher forms (BCNF, 4NF handling M:M, 5NF) improve consistency but cause more complex relationships, slower queries and a larger number of tables."
+    ]}
+  ],
+  cards:[
+    {q:"Define normalisation and its goals.",a:"Organising data into tables to <b>reduce redundancy</b> and improve integrity, via Normal Forms. Goals: reduce duplication, prevent insertion/update/deletion anomalies, structure data into smaller related tables."},
+    {q:"List the normal forms in order.",a:"1NF, 2NF, 3NF, BCNF, 4NF, 5NF — each builds on the previous."},
+    {q:"What violates 2NF?",a:"A <b>partial dependency</b>: with a composite PK, a non-key attribute that depends on only part of the key (e.g. fname depending only on emp_id when the PK is emp_id + skill_id)."},
+    {q:"What must be true for 3NF?",a:"2NF is satisfied <b>and</b> every non-key attribute is functionally dependent on the PK (no transitive dependencies)."},
+    {q:"What is the downside of higher normal forms?",a:"More complex table relationships, slower queries and a larger number of tables."}
+  ],
+  quiz:[
+    {q:"With a composite PK (emp_id, skill_id), a column depending only on emp_id violates which form?",o:["1NF","2NF","3NF","BCNF"],a:1,e:"That's a partial dependency, which 2NF forbids."},
+    {q:"3NF requires that every non-key attribute is functionally dependent on…",o:["Any candidate key","The primary key","A foreign key","Another non-key attribute"],a:1,e:"3NF (given 2NF) requires non-key attributes depend on the PK, removing transitive dependencies."},
+    {q:"A downside of pushing normalisation to higher forms is:",o:["More redundancy","Fewer tables","Slower queries and more tables","Loss of integrity"],a:2,e:"Higher forms improve consistency but produce more, more-complex tables and slower queries."}
+  ]
+},
+{
+  code:"03", title:"Constraints & Referential Integrity",
+  sub:"Rules that keep data valid and relationships consistent.",
+  notes:[
+    {h:"The six constraints", items:[
+      "<b>Primary Key</b>, <b>Foreign Key</b>, <b>Not Null</b>, <b>Unique</b>, <b>Default</b>, <b>Check</b>."
+    ]},
+    {h:"Primary Key", items:[
+      "Uniquely identifies each record; must be <b>unique and not null</b>; only <b>one</b> PK per table; can be composite; most efficient as a numeric type."
+    ]},
+    {h:"Foreign Key & referential integrity", items:[
+      "A FK is a column referencing a PK in another table. The table with the FK is the <b>child</b>; the referenced table is the <b>parent</b>.",
+      "<b>Referential integrity</b> ensures relationships stay consistent on insert/delete/update — maintained via options like <span class='tag'>ON DELETE CASCADE</span> / <span class='tag'>ON UPDATE CASCADE</span>.",
+      "<b>Unique</b>: many allowed per table (unlike the single PK)."
+    ]},
+    {h:"SQL", label:"Foreign key with cascade", sql:"<span class='k'>alter table</span> students\n<span class='k'>add constraint</span> students_fk\n<span class='k'>foreign key</span> (course_id) <span class='k'>references</span> courses(course_id)\n<span class='k'>on delete cascade</span>\n<span class='k'>on update cascade</span>;"}
+  ],
+  cards:[
+    {q:"Name the six constraint types.",a:"Primary Key, Foreign Key, Not Null, Unique, Default, Check."},
+    {q:"Rules for a primary key?",a:"Unique and not null; only one per table; may be composite; most efficient as a numeric data type."},
+    {q:"Child vs parent table in a foreign-key relationship?",a:"The <b>child</b> holds the foreign key; the <b>parent</b> holds the referenced primary key."},
+    {q:"What is referential integrity and how is it maintained?",a:"It ensures relationships between tables stay consistent on insert/delete/update — maintained with options such as ON DELETE CASCADE and ON UPDATE CASCADE."},
+    {q:"How many UNIQUE constraints vs primary keys can a table have?",a:"Many UNIQUE constraints, but only <b>one</b> primary key."}
+  ],
+  quiz:[
+    {q:"How many primary keys can a single table have?",o:["Zero","Exactly one","One per column","Unlimited"],a:1,e:"A table has exactly one primary key (which may be composite); it can have many UNIQUE constraints."},
+    {q:"In a FK relationship, the table containing the foreign key is called the…",o:["Parent table","Child table","Master table","View"],a:1,e:"The child table holds the FK; the parent holds the referenced PK."},
+    {q:"ON DELETE CASCADE helps maintain what?",o:["Atomicity","Referential integrity","Durability","Indexing"],a:1,e:"It keeps foreign-key relationships consistent when parent rows are deleted — referential integrity."}
+  ]
+},
+{
+  code:"03b", title:"Inner Joins",
+  sub:"Combining rows that match across two tables.",
+  notes:[
+    {h:"Inner join", items:[
+      "The most used and most understood join.",
+      "Produces the set of records that <b>match in both</b> Table A and Table B.",
+      "Typically matches a foreign key in one table to a primary key in another (e.g. countries.region_id = regions.region_id)."
+    ]}
+  ],
+  cards:[
+    {q:"What does an inner join return?",a:"The set of records that <b>match in both</b> tables — rows where the join condition holds on both sides."},
+    {q:"What columns are typically used to inner-join two related tables?",a:"A foreign key in one table matched against the primary key in the other (e.g. countries.region_id = regions.region_id)."}
+  ],
+  quiz:[
+    {q:"An inner join between countries and regions returns…",o:["All countries, matched or not","All regions, matched or not","Only rows where region_id matches in both","The cartesian product"],a:2,e:"Inner join returns only the records that match in both tables."}
+  ]
+},
+{
+  code:"05", title:"Transactions & ACID",
+  sub:"A transaction is a unit of work; ACID defines its guarantees.",
+  notes:[
+    {h:"ACID and how each is implemented", items:[
+      "<b>Atomicity</b> — all or nothing. Techniques: autocommit variable, BEGIN/START Tx, COMMIT/ROLLBACK.",
+      "<b>Consistency</b> — valid state to valid state. Techniques: constraints, triggers, referential integrity.",
+      "<b>Isolation</b> — transactions don't interfere. Techniques: isolation-level variable, locking.",
+      "<b>Durability</b> — committed data survives. Techniques: log files on disk, buffers in RAM & disk, replication.",
+      "The <b>InnoDB</b> storage engine guarantees ACID."
+    ]},
+    {h:"Concurrency control", items:[
+      "Manages transactions running in parallel over shared data that could interfere.",
+      "Three techniques studied: <b>Locking</b>, <b>Versioning</b>, and <b>MVCC</b>."
+    ]}
+  ],
+  cards:[
+    {q:"What do the letters ACID stand for?",a:"<b>A</b>tomicity, <b>C</b>onsistency, <b>I</b>solation, <b>D</b>urability."},
+    {q:"Which techniques implement Atomicity?",a:"Autocommit variable, BEGIN/START Tx, and COMMIT/ROLLBACK."},
+    {q:"Which techniques implement Consistency?",a:"Constraints, triggers and referential integrity."},
+    {q:"Which techniques implement Durability?",a:"Log files on disk, buffers in RAM & disk, and replication."},
+    {q:"Name the three concurrency-control techniques.",a:"Locking, Versioning, and Multi-Version Concurrency Control (MVCC)."}
+  ],
+  quiz:[
+    {q:"Constraints, triggers and referential integrity implement which ACID property?",o:["Atomicity","Consistency","Isolation","Durability"],a:1,e:"They keep the database moving from one valid state to another — Consistency."},
+    {q:"COMMIT and ROLLBACK are primarily tools for which property?",o:["Atomicity","Isolation","Durability","Consistency"],a:0,e:"Atomicity is all-or-nothing: commit makes it permanent, rollback undoes it entirely."},
+    {q:"Which are the three concurrency-control techniques covered?",o:["Sharding, caching, indexing","Locking, versioning, MVCC","WAL, checkpoint, binlog","1NF, 2NF, 3NF"],a:1,e:"Locking, versioning and MVCC manage concurrent access to shared data."}
+  ]
+},
+{
+  code:"06", title:"Locking (Pessimistic)",
+  sub:"Implements Isolation by blocking conflicting access.",
+  notes:[
+    {h:"Locks", items:[
+      "Locking is <b>pessimistic</b> — it assumes conflict and blocks others until COMMIT/ROLLBACK, adding overhead and hurting performance even though conflicts are rare.",
+      "<b>Shared (S / read) lock:</b> multiple allowed on the same data at once; prevents modification until it ends but allows other shared locks; readers see consistent data.",
+      "<b>Exclusive (X / write) lock:</b> prevents any other read, write, or lock on the data. Acquired <b>implicitly on UPDATE</b>. Best on the PK (locks one row); a non-PK field may lock many rows because the DB must scan to find them."
+    ]},
+    {h:"Three locking issues", items:[
+      "<b>Lost Update:</b> two writes with no read in between — one update is lost, leaving inconsistent data.",
+      "<b>Deadlock:</b> staggered lock acquisition — T1 holds row 20 waiting for row 30 while T2 holds row 30 waiting for row 20.",
+      "<b>Transaction Starvation:</b> a transaction repeatedly can't acquire the locks it needs."
+    ]},
+    {h:"Deadlock prevention", items:[
+      "Locks are acquired one-by-one in a loop; if any required lock is unavailable on the first attempt, the algorithm <b>releases all its locks and retries</b> — 'back-off and re-try'."
+    ]}
+  ],
+  cards:[
+    {q:"Why is locking called 'pessimistic'?",a:"It assumes conflicts will happen and blocks other transactions until commit/rollback — even though conflicts are actually rare, so it carries overhead and can hurt performance."},
+    {q:"Shared lock vs exclusive lock?",a:"<b>S-lock (read):</b> many can hold it at once, blocks writes to those rows but allows other shared locks. <b>X-lock (write):</b> exclusive — blocks all other reads, writes and locks; implicitly taken on UPDATE."},
+    {q:"Why does an X-lock work best on the primary key?",a:"A PK update locks just one row; updating on a non-indexed field forces a scan and may lock many rows (even the whole table on disk)."},
+    {q:"Name the three locking issues.",a:"Lost Update, Deadlock, and Transaction Starvation."},
+    {q:"How is deadlock prevented via 'back-off and re-try'?",a:"Locks are acquired one at a time; if any needed lock is unavailable, the transaction releases all locks it holds and starts acquiring them again."}
+  ],
+  quiz:[
+    {q:"Which lock allows multiple transactions to hold it on the same rows simultaneously?",o:["Exclusive lock","Shared lock","Write lock","Update lock"],a:1,e:"Shared (read) locks can co-exist; exclusive locks cannot."},
+    {q:"An X-lock is implicitly acquired by which statement?",o:["SELECT","UPDATE","EXPLAIN","COMMIT"],a:1,e:"UPDATE implicitly takes an exclusive lock; it works best when filtering on the PK so only one row is locked."},
+    {q:"T1 holds row 20 and waits for row 30; T2 holds row 30 and waits for row 20. This is:",o:["Lost update","Starvation","Deadlock","Phantom read"],a:2,e:"Mutual waiting from staggered lock acquisition is a deadlock."},
+    {q:"The 'back-off and re-try' strategy prevents:",o:["Dirty reads","Deadlock","Lost updates","Phantom reads"],a:1,e:"If a required lock isn't available, the transaction releases all its locks and retries — preventing deadlock."}
+  ]
+},
+{
+  code:"07a", title:"Versioning & MVCC (Optimistic)",
+  sub:"Let readers see a consistent snapshot instead of blocking them.",
+  notes:[
+    {h:"Versioning", items:[
+      "Each transaction is restricted to a view of the DB as of its <b>start time</b>. A conflict check runs at <b>commit</b>; the <b>oldest transaction gets priority</b>.",
+      "On conflict, newer transactions are notified, rolled back and restarted. Rollbacks should be rare, giving a performance gain through greater concurrency.",
+      "Note: classic versioning is <b>coded by the developer</b>."
+    ]},
+    {h:"MVCC", items:[
+      "<b>Optimistic</b> approach. InnoDB keeps multiple versions (snapshots); different snapshots are available to different transactions.",
+      "The DB holds the latest data but can reconstruct older versions dynamically. Guarantees a <b>consistent view</b> — a transaction never sees another's partial edits.",
+      "Reads don't block each other; INSERT/UPDATE/DELETE still implicitly lock."
+    ]},
+    {h:"MVCC implementation", items:[
+      "Not a full snapshot per Tx (too much data) — uses the <b>undo log</b> (old data) instead.",
+      "InnoDB adds two hidden fields per row: <b>Tr_Id</b> (last transaction to update the row) and <b>Rollback_Ptr</b> (points to an undo-log record to rebuild the pre-update row)."
+    ]}
+  ],
+  cards:[
+    {q:"Is MVCC optimistic or pessimistic, and what does it provide?",a:"<b>Optimistic.</b> It keeps multiple versions/snapshots so transactions always see a consistent view and never another transaction's partial edits — reads don't block each other."},
+    {q:"In versioning, when is the conflict check done and who wins?",a:"At <b>commit time</b>; the <b>oldest transaction gets priority</b>. On conflict, newer transactions are rolled back and restarted."},
+    {q:"How is MVCC actually implemented (rather than full snapshots)?",a:"Via the <b>undo log</b> holding old data, plus two hidden per-row fields: <b>Tr_Id</b> (last updating transaction) and <b>Rollback_Ptr</b> (points to an undo-log record to rebuild the earlier row version)."},
+    {q:"What are Tr_Id and Rollback_Ptr?",a:"Hidden InnoDB row fields: <b>Tr_Id</b> is the ID of the last transaction to update the row; <b>Rollback_Ptr</b> points to an undo-log record used to reconstruct the row's previous content."},
+    {q:"Who codes classic versioning?",a:"The <b>developer</b> — unlike MVCC, which InnoDB handles."}
+  ],
+  quiz:[
+    {q:"MVCC reconstructs older row versions using which structure?",o:["Redo log","Binary log","Undo log","Relay log"],a:2,e:"The undo log holds old data; Rollback_Ptr points into it to rebuild prior versions."},
+    {q:"Which two hidden fields does InnoDB add to each row for MVCC?",o:["Row_Id and Page_Id","Tr_Id and Rollback_Ptr","Lock_Id and Version","Checksum and Timestamp"],a:1,e:"Tr_Id (last updating transaction) and Rollback_Ptr (into the undo log)."},
+    {q:"In versioning, on a commit-time conflict, which transaction is given priority?",o:["The newest","The oldest","The largest","The one holding most locks"],a:1,e:"The oldest transaction wins; newer ones are rolled back and restarted."},
+    {q:"A key benefit of MVCC over locking is that…",o:["It uses less disk","Reads don't block each other","It removes the need for commits","It prevents all rollbacks"],a:1,e:"Because each transaction reads a consistent snapshot, reads don't block each other."}
+  ]
+},
+{
+  code:"07b", title:"Isolation Levels",
+  sub:"The dial between concurrency and safety — memorise the anomaly matrix.",
+  notes:[
+    {h:"The four levels", items:[
+      "Set via <span class='tag'>Transaction_Isolation</span>. Not simply 'good' or 'bad' — it depends on application requirements.",
+      "<b>Read Uncommitted</b> — best concurrency, riskiest. <b>Read Committed.</b> <b>Repeatable Read</b> — InnoDB default. <b>Serializable</b> — worst concurrency, safest."
+    ]},
+    {h:"The anomalies", items:[
+      "<b>Dirty Read:</b> reading another transaction's uncommitted data.",
+      "<b>Non-Repeatable Read:</b> re-reading the same row returns different data.",
+      "<b>Phantom Read:</b> running the same query returns a different <i>set of rows</i>.",
+      "<b>Lost Update:</b> one write overwrites another with no read in between."
+    ]},
+    {h:"Anomaly matrix", matrix:true},
+    {h:"About Repeatable Read", items:[
+      "Each Tx gets a snapshot as of its start, so reads are consistent — <b>provided the transaction doesn't do a write</b>. If it writes, subsequent reads can see other transactions' committed data → phantom reads."
+    ]}
+  ],
+  cards:[
+    {q:"List the four isolation levels from most concurrent to safest.",a:"Read Uncommitted → Read Committed → Repeatable Read → Serializable. (Read Uncommitted = best concurrency/riskiest; Serializable = worst concurrency/safest.)"},
+    {q:"What is InnoDB's default isolation level?",a:"<b>Repeatable Read.</b>"},
+    {q:"Dirty read vs non-repeatable read vs phantom read?",a:"<b>Dirty:</b> reading uncommitted data. <b>Non-repeatable:</b> same row re-read gives different data. <b>Phantom:</b> same query returns a different set of rows."},
+    {q:"Which anomalies does Read Committed allow and prevent?",a:"Prevents <b>dirty reads</b>; still allows <b>non-repeatable reads</b> and <b>phantom reads</b>."},
+    {q:"When can Repeatable Read still suffer phantom reads?",a:"When the transaction itself performs a <b>write</b> — its later reads then see other transactions' updates too."},
+    {q:"Which level prevents all four anomalies?",a:"<b>Serializable</b> — at the cost of the worst concurrency."}
+  ],
+  quiz:[
+    {q:"InnoDB's default isolation level is:",o:["Read Uncommitted","Read Committed","Repeatable Read","Serializable"],a:2,e:"Repeatable Read is InnoDB's default, giving each transaction a start-time snapshot."},
+    {q:"Reading data another transaction has written but not committed is a…",o:["Phantom read","Dirty read","Non-repeatable read","Lost update"],a:1,e:"That's a dirty read — prevented at Read Committed and above."},
+    {q:"At Read Committed, which anomaly is prevented?",o:["Phantom read","Non-repeatable read","Dirty read","None"],a:2,e:"Read Committed prevents dirty reads but still allows non-repeatable and phantom reads."},
+    {q:"Running the same range query twice and getting a different number of rows is a…",o:["Dirty read","Non-repeatable read","Phantom read","Deadlock"],a:2,e:"A different set of rows for the same query is a phantom read."},
+    {q:"Which level prevents every anomaly?",o:["Read Committed","Repeatable Read","Serializable","Read Uncommitted"],a:2,e:"Serializable prevents dirty, non-repeatable and phantom reads (and lost updates), with the least concurrency."}
+  ]
+},
+{
+  code:"08", title:"Durability",
+  sub:"Making sure committed data survives a crash — logs, buffers, WAL and checkpoints.",
+  notes:[
+    {h:"Topics", items:[
+      "1) DB reads/writes 2) main-memory buffers (caching) 3) MySQL log files 4) Write-Ahead Logging 5) Checkpoint."
+    ]},
+    {h:"Write-Ahead Logging (WAL)", items:[
+      "All writes are logged to a <b>redo log</b> on disk <b>before</b> the actual database on disk is updated.",
+      "After a crash, writes not yet in the DB are re-applied from the redo log — <b>roll-forward / REDO</b>.",
+      "Redo-log writes are fast (one sequential write) and must be flushed <b>before</b> a commit confirmation is returned — satisfying ACID durability."
+    ]},
+    {h:"The logs", items:[
+      "<b>Redo log:</b> written before commit confirmation; used for <b>crash recovery</b>.",
+      "<b>Binlog:</b> written after commit; used for <b>replication and point-in-time recovery</b>.",
+      "<b>Double-write buffer:</b> prevents partial page writes, ensuring pages are safely written.",
+      "<b>Undo log:</b> used if a rollback occurs."
+    ]},
+    {h:"Checkpoint", items:[
+      "A <b>point of synchronisation</b> between memory buffers and the on-disk database.",
+      "Dirty buffers are written to the double-write buffer in one large sequential chunk with a single <span class='tag'>fsync()</span> — fast.",
+      "It does <b>not</b> differentiate committed from uncommitted — all dirty pages are flushed regardless of transaction state (rollback later uses the undo log).",
+      "Once dirty DB pages reach disk, redo-log files can be removed (needed only for catastrophic failure)."
+    ]}
+  ],
+  cards:[
+    {q:"What is Write-Ahead Logging?",a:"All writes are logged to the <b>redo log on disk before</b> the actual database is updated, so after a crash unapplied writes can be replayed (roll-forward / REDO)."},
+    {q:"Redo log vs binlog — timing and purpose?",a:"<b>Redo log:</b> written before commit confirmation, used for crash recovery. <b>Binlog:</b> written after commit, used for replication and point-in-time recovery."},
+    {q:"What does the double-write buffer prevent?",a:"<b>Partial page writes</b> — it ensures pages are written safely to disk."},
+    {q:"What is a checkpoint?",a:"A point of synchronisation between the in-memory buffers and the on-disk database: dirty pages are flushed (via the double-write buffer) in one sequential chunk with a single fsync()."},
+    {q:"Does a checkpoint only flush committed transactions?",a:"No — it flushes <b>all</b> dirty pages regardless of commit state. If a rollback is needed later, the <b>undo log</b> handles it."},
+    {q:"Why must redo-log records be flushed before a commit confirmation?",a:"To satisfy the <b>durability</b> guarantee of ACID — the change is safely on disk before the client is told it committed."}
+  ],
+  quiz:[
+    {q:"In WAL, what is written to disk before the database itself is updated?",o:["The binlog","The redo log","The relay log","The undo log"],a:1,e:"Write-Ahead Logging writes to the redo log first, enabling roll-forward recovery after a crash."},
+    {q:"The binary log is used for…",o:["Crash recovery","Replication and point-in-time recovery","Locking","Indexing"],a:1,e:"Redo log = crash recovery; binlog = replication and point-in-time recovery."},
+    {q:"A checkpoint flushes…",o:["Only committed dirty pages","Only uncommitted pages","All dirty pages regardless of commit state","Nothing until shutdown"],a:2,e:"Checkpoints don't differentiate committed vs uncommitted; a later rollback uses the undo log."},
+    {q:"The double-write buffer exists to prevent:",o:["Deadlocks","Partial page writes","Phantom reads","Lost updates"],a:1,e:"It ensures pages are written safely, guarding against partial page writes."}
+  ]
+},
+{
+  code:"10", title:"Replication",
+  sub:"Copying updates from a master to one or more replicas via the binary log.",
+  notes:[
+    {h:"The 3-step process", items:[
+      "The binary log logs <b>only updates</b>. 1) Master logs every transaction (<b>GTID</b>) in its binlog. 2) Replica gets the master's binlog and copies transactions to its <b>relay log</b>. 3) Replica replays the relay log, applying updates to its own DB."
+    ]},
+    {h:"Replication modes", items:[
+      "<b>Synchronous:</b> master pushes the binlog to <b>all</b> replicas; all must commit before the master returns — slow.",
+      "<b>Asynchronous:</b> replica <b>pulls</b> the binlog independently at its own pace. Doesn't slow the master and replicas needn't stay connected — but no guarantee a transaction ever reaches a replica (consistency issues).",
+      "<b>Semi-synchronous:</b> master pushes; <b>one</b> replica must commit before the master returns; others pull later. If no replica acknowledges, the master reverts to asynchronous.",
+      "<b>Master-Master / circular:</b> all masters accept writes and generate binlogs; heartbeats are sent when a binlog is idle for a long period."
+    ]},
+    {h:"Asynchronous threads (1 on master, 2 on replica)", items:[
+      "<b>Binlog Dump Thread (master):</b> sends binlog contents to the replica; locks the binlog for reading, releasing it once read.",
+      "<b>Replica I/O Thread:</b> connects to the master and requests transactions from its binlog.",
+      "<b>Replica SQL Thread:</b> reads the relay log and applies those transactions to the replica database."
+    ]}
+  ],
+  cards:[
+    {q:"What are the three replication steps?",a:"1) Master logs each transaction (GTID) in its binlog. 2) Replica copies those transactions into its relay log. 3) Replica replays the relay log, applying updates to its own database."},
+    {q:"Synchronous vs asynchronous replication?",a:"<b>Synchronous:</b> master pushes to all replicas and waits for all to commit (slow). <b>Asynchronous:</b> replicas pull independently at their own pace — master isn't slowed, but no guarantee a transaction reaches a replica."},
+    {q:"How does semi-synchronous replication work?",a:"Master pushes and waits for <b>one</b> replica to commit before returning; other replicas pull later. If no replica acknowledges, the master reverts to asynchronous."},
+    {q:"Name the three asynchronous replication threads and where they run.",a:"<b>Binlog Dump Thread</b> on the master; <b>Replica I/O Thread</b> and <b>Replica SQL Thread</b> on the replica (1 master + 2 replica)."},
+    {q:"What does the Replica SQL Thread do?",a:"Reads the relay log and applies the transactions it contains to the replica database."}
+  ],
+  quiz:[
+    {q:"Which replication mode has the master wait for ALL replicas to commit?",o:["Asynchronous","Semi-synchronous","Synchronous","Circular"],a:2,e:"Synchronous replication pushes to all replicas and waits for all to commit — the slowest option."},
+    {q:"In asynchronous replication, replicas obtain updates by…",o:["The master pushing to them","Pulling the binlog independently","Reading the redo log","Sharing memory buffers"],a:1,e:"Asynchronous replicas pull the binlog at their own pace, so the master isn't slowed."},
+    {q:"The replica thread that applies transactions from the relay log is the…",o:["Binlog Dump Thread","Replica I/O Thread","Replica SQL Thread","Checkpoint Thread"],a:2,e:"The Replica SQL Thread replays the relay log into the replica DB. The I/O Thread fetches; the Dump Thread (on master) sends."},
+    {q:"If no replica acknowledges in semi-synchronous mode, the master…",o:["Blocks forever","Reverts to asynchronous","Rolls back","Switches to synchronous"],a:1,e:"Semi-synchronous falls back to asynchronous when no replica acknowledges."}
+  ]
+},
+{
+  code:"06a", title:"Stored Procedures",
+  sub:"Reusable SQL saved and executed on the server.",
+  notes:[
+    {h:"What & why", items:[
+      "A set of SQL statements saved as a single unit and executed on the DB server.",
+      "Benefits: <b>encapsulate</b> complex operations in one call, <b>reuse</b> code, <b>performance</b> (fewer client-server round trips), and <b>security</b> (control access to underlying data)."
+    ]},
+    {h:"Parameters", items:[
+      "<b>IN</b> passes a value in; <b>OUT</b> returns a value out; <b>INOUT</b> updates an input value.",
+      "The <b>DELIMITER</b> command temporarily changes the default <span class='tag'>;</span> so the procedure body can be defined without premature termination.",
+      "Called with <span class='tag'>call procedure_name(parameters);</span>"
+    ]},
+    {h:"SQL", label:"Procedure skeleton", sql:"<span class='k'>delimiter</span> //\n<span class='k'>create procedure</span> procedure_name (\n  <span class='k'>in</span>  parameter1 datatype,\n  <span class='k'>out</span> parameter2 datatype\n)\n<span class='k'>begin</span>\n  -- SQL statements\n<span class='k'>end</span> //\n<span class='k'>delimiter</span> ;"}
+  ],
+  cards:[
+    {q:"What is a stored procedure and where does it run?",a:"A set of SQL statements saved as a single unit and executed on the <b>database server</b>."},
+    {q:"Four benefits of stored procedures?",a:"Encapsulate complex operations (single call), reuse code, better performance (fewer client-server interactions), and security (control access to underlying data)."},
+    {q:"IN vs OUT vs INOUT parameters?",a:"<b>IN</b> passes a value into the procedure, <b>OUT</b> returns a value out, <b>INOUT</b> updates an input value."},
+    {q:"Why is DELIMITER used when defining a procedure?",a:"It temporarily changes the default ';' delimiter so the procedure body's semicolons don't terminate the definition prematurely."},
+    {q:"How do you invoke a stored procedure?",a:"With <b>call procedure_name(parameters);</b>"}
+  ],
+  quiz:[
+    {q:"Which parameter type returns a value from the procedure?",o:["IN","OUT","KEY","REF"],a:1,e:"OUT returns a value; IN passes one in; INOUT does both."},
+    {q:"The DELIMITER command is used to…",o:["End the transaction","Temporarily change the default ; so the body isn't cut short","Declare a variable","Grant access"],a:1,e:"Changing the delimiter lets the procedure body contain semicolons without terminating the CREATE statement."},
+    {q:"A stored procedure improves performance mainly by…",o:["Adding indexes","Reducing client-server interactions","Locking fewer rows","Compressing data"],a:1,e:"Logic runs on the server in one call, cutting round trips between client and server."}
+  ]
+},
+{
+  code:"11", title:"Triggers",
+  sub:"Database objects that fire automatically on table events.",
+  notes:[
+    {h:"What is a trigger", items:[
+      "A named database object associated with a table that activates when a particular event occurs on that table.",
+      "Events: <b>insert</b>, <b>update</b>, <b>delete</b> — each can fire <b>before</b> or <b>after</b> → <b>6 possible trigger events</b>.",
+      "Runs <span class='tag'>FOR EACH ROW</span>. The <b>NEW</b> and <b>OLD</b> keywords give access to the affected columns."
+    ]},
+    {h:"Example", items:[
+      "A BEFORE INSERT trigger that runs <span class='tag'>SET NEW.category = UPPER(NEW.category)</span> forces the category to uppercase before the row is inserted — <b>NEW</b> refers to the data being inserted."
+    ]},
+    {h:"SQL", label:"Trigger structure", sql:"<span class='k'>create trigger</span> trigger_name\n  trigger_event            -- e.g. BEFORE INSERT\n  <span class='k'>on</span> table_name <span class='k'>for each row</span>\n  trigger_action;"}
+  ],
+  cards:[
+    {q:"What is a trigger?",a:"A named database object associated with a table that activates automatically when an insert, update or delete event occurs on that table."},
+    {q:"Why are there 6 possible trigger events?",a:"Three events (insert, update, delete) × two timings (before, after) = 6."},
+    {q:"What do NEW and OLD refer to?",a:"They give access to the columns affected by the trigger — e.g. NEW refers to the data being inserted/updated."},
+    {q:"What does a BEFORE INSERT trigger with SET NEW.category = UPPER(NEW.category) do?",a:"Before each new row is inserted, it converts the category value to uppercase."},
+    {q:"How often does a row-level trigger fire?",a:"Once FOR EACH ROW affected by the event."}
+  ],
+  quiz:[
+    {q:"How many possible trigger events are there?",o:["3","4","6","9"],a:2,e:"insert/update/delete × before/after = 6."},
+    {q:"In a BEFORE INSERT trigger, NEW refers to…",o:["The previous row value","The data being inserted","The primary key only","The whole table"],a:1,e:"NEW is the incoming row data; OLD is the pre-change value (used for update/delete)."},
+    {q:"A trigger is best described as…",o:["A stored query returned as a virtual table","A named object that fires automatically on a table event","A manual SQL script","An index structure"],a:1,e:"Triggers activate automatically on insert/update/delete events for their table."}
+  ]
+},
+{
+  code:"05p", title:"Explain Plans",
+  sub:"Understanding — and optimising — how MySQL runs a query.",
+  notes:[
+    {h:"EXPLAIN vs EXPLAIN ANALYZE", items:[
+      "<b>EXPLAIN</b> estimates how a query will perform <b>without executing</b> it. Works with SELECT, DELETE, INSERT, REPLACE and UPDATE.",
+      "<b>EXPLAIN ANALYZE</b> actually <b>runs</b> the query and gives both estimated and actual costs.",
+      "⚠ Crucial for INSERT/UPDATE/DELETE: EXPLAIN ANALYZE <b>modifies the database</b> because it really executes."
+    ]},
+    {h:"Key EXPLAIN output columns", items:[
+      "<b>id</b> — identifier of the SELECT; <b>select_type</b> — SIMPLE, PRIMARY, etc.; <b>table</b> — the table for this row; <b>type</b> — the join type.",
+      "<b>possible_keys</b> — indexes MySQL could use; <b>key</b> — the index actually chosen; <b>key_len</b> — length of the key used; <b>ref</b> — columns/constants compared to the index.",
+      "<b>rows</b> — estimated rows examined; <b>filtered</b> — estimated % of rows filtered; <b>Extra</b> — additional info."
+    ]}
+  ],
+  cards:[
+    {q:"EXPLAIN vs EXPLAIN ANALYZE?",a:"<b>EXPLAIN</b> estimates performance without running the query. <b>EXPLAIN ANALYZE</b> actually runs it, giving estimated and actual costs — so it modifies the DB for INSERT/UPDATE/DELETE."},
+    {q:"Why be careful with EXPLAIN ANALYZE on write queries?",a:"It genuinely executes the query, so for INSERT/UPDATE/DELETE it will <b>modify the database</b>."},
+    {q:"What do the 'possible_keys' and 'key' columns show?",a:"<b>possible_keys:</b> the indexes MySQL could choose from. <b>key:</b> the index it actually decided to use."},
+    {q:"What does the 'rows' column report?",a:"The estimate of the number of rows MySQL will examine."},
+    {q:"What does 'type' refer to in EXPLAIN output?",a:"The <b>join type</b> for that row of the plan."}
+  ],
+  quiz:[
+    {q:"Which command runs the query and reports actual costs?",o:["EXPLAIN","EXPLAIN ANALYZE","DESCRIBE","SHOW PLAN"],a:1,e:"EXPLAIN ANALYZE executes the query (so it modifies data for writes); plain EXPLAIN only estimates."},
+    {q:"The EXPLAIN column showing the index actually chosen is:",o:["possible_keys","key","ref","type"],a:1,e:"'key' is the index MySQL decided to use; 'possible_keys' lists candidates."},
+    {q:"Running EXPLAIN ANALYZE on an UPDATE will…",o:["Only estimate the cost","Modify the database","Be rejected by MySQL","Lock the whole table permanently"],a:1,e:"Because it truly executes, EXPLAIN ANALYZE changes data for INSERT/UPDATE/DELETE."}
+  ]
+},
+{
+  code:"06p", title:"Partitioning",
+  sub:"Splitting one logical table across multiple physical files.",
+  notes:[
+    {h:"What partitioning is", items:[
+      "Split a table across multiple files for manageability, performance or availability. It still looks and acts like <b>one table</b> to the user.",
+      "MySQL supports <b>horizontal</b> partitioning only — rows assigned to different partitions. <b>Vertical partitioning is not supported.</b>",
+      "Partition by <b>Value</b>, <b>Range</b>, <b>Hash</b> or <b>List</b>. The <b>PK must be part of the partition function</b>."
+    ]},
+    {h:"Benefits", items:[
+      "Store partitions in specific locations; parallelise queries (faster); <b>partition pruning</b> skips partitions that can't match; drop/archive whole partitions easily; back up individual partitions."
+    ]},
+    {h:"Rules", items:[
+      "All partitions of a table must use the <b>same storage engine</b>; <b>all columns</b> must be in every partition; <b>foreign keys are not supported</b>; you can't partition only part of a table."
+    ]},
+    {h:"SQL", label:"Range partitioning by year", sql:"<span class='k'>partition by range</span>( Year(Hired) ) (\n  <span class='k'>partition</span> p0 <span class='k'>values less than</span> (2014),\n  <span class='k'>partition</span> p1 <span class='k'>values less than</span> (2016),\n  <span class='k'>partition</span> p2 <span class='k'>values less than</span> (2018),\n  <span class='k'>partition</span> p3 <span class='k'>values less than</span> Maxvalue\n);"}
+  ],
+  cards:[
+    {q:"Which partitioning types does MySQL support?",a:"<b>Horizontal only</b> (rows split across partitions) — by value, range, hash or list. Vertical partitioning is <b>not</b> supported."},
+    {q:"What is partition pruning?",a:"Partitions that can't satisfy a query's conditions are skipped and never searched — a key performance benefit."},
+    {q:"What are the main rules for partitioning?",a:"Same storage engine across partitions; all columns in every partition; foreign keys not supported; can't partition only part of a table; the PK must be part of the partition function."},
+    {q:"Does a partitioned table look like multiple tables to the user?",a:"No — it still looks and acts like a single table; the user inserts into and queries one table."},
+    {q:"Name three benefits of partitioning.",a:"Parallelised (faster) queries, partition pruning, easy drop/archive of whole partitions, per-partition backup, and storing partitions in specific locations."}
+  ],
+  quiz:[
+    {q:"Which type of partitioning does MySQL support?",o:["Vertical only","Horizontal only","Both equally","Neither"],a:1,e:"MySQL supports horizontal partitioning (splitting rows); vertical partitioning is not supported."},
+    {q:"Skipping partitions that can't match a query is called:",o:["Sharding","Partition pruning","Indexing","Checkpointing"],a:1,e:"Partition pruning avoids scanning partitions that don't meet the conditions."},
+    {q:"Which is NOT allowed on a partitioned MySQL table?",o:["Range partitioning","Foreign keys","Dropping a whole partition","Per-partition backup"],a:1,e:"Foreign keys are not supported on partitioned tables; all partitions must share one storage engine and include all columns."},
+    {q:"The PK of a partitioned table must…",o:["Be auto-increment","Be part of the partition function","Be a string","Be removed"],a:1,e:"The primary key must be part of the partitioning function."}
+  ]
+},
+{
+  code:"03v", title:"Views (Logical Layer)",
+  sub:"A virtual table backed by a stored query.",
+  notes:[
+    {h:"What a view is", items:[
+      "A <b>virtual table</b> based on the results of a SQL statement (a stored query). It has rows and columns like a real table, with fields from one or more real tables.",
+      "When a view is queried, the <b>stored query executes</b> each time."
+    ]},
+    {h:"Trade-offs", items:[
+      "<b>Advantages:</b> simplify complex queries; limit data shown to specific users (hide sensitive data); an extra security layer.",
+      "<b>Disadvantages:</b> performance — the data is rebuilt every time it's queried; dependency — if the underlying table structure changes, the view must change too."
+    ]}
+  ],
+  cards:[
+    {q:"What is a view?",a:"A virtual table based on a stored SQL query. It has rows and columns like a real table, with fields drawn from one or more real tables; the query runs whenever the view is queried."},
+    {q:"Give two advantages of views.",a:"They simplify complex queries and can limit data shown to specific users (hiding sensitive data), adding a security layer."},
+    {q:"Give two disadvantages of views.",a:"Performance — the result is rebuilt on every query; and dependency — the view breaks if the underlying table structure changes."}
+  ],
+  quiz:[
+    {q:"A view is best described as…",o:["A physical copy of a table","A virtual table backed by a stored query","An index on multiple columns","A trigger on select"],a:1,e:"A view is a virtual table whose stored query executes each time it's queried."},
+    {q:"A disadvantage of views is…",o:["They can't hide columns","Data is rebuilt on every query","They violate 3NF","They require a foreign key"],a:1,e:"Because the underlying query runs each time, views can be slow; they also depend on the underlying table structure."}
+  ]
+}
+];
+
+/* ============================================================
+   APP
+   ============================================================ */
+let state = { topic:0, mode:'notes', cardIdx:0, flipped:false, quizIdx:0, quizAnswered:false, quizScore:0 };
+
+const $main = document.getElementById('main');
+const $list = document.getElementById('topicList');
+
+// Build topic index
+TOPICS.forEach((t,i)=>{
+  const b=document.createElement('button');
+  b.className='topic-btn'+(i===0?' on':'');
+  b.innerHTML=`<span class="tcode">${t.code}</span><span class="tname">${t.title}</span>`;
+  b.onclick=()=>{ state.topic=i; resetTopicState(); syncIndex(); render(); };
+  $list.appendChild(b);
+});
+
+// Mode buttons
+document.querySelectorAll('.modes button').forEach(btn=>{
+  btn.onclick=()=>{
+    state.mode=btn.dataset.mode;
+    document.querySelectorAll('.modes button').forEach(b=>b.classList.toggle('on',b===btn));
+    render();
+  };
+});
+
+function syncIndex(){
+  document.querySelectorAll('.topic-btn').forEach((b,i)=>b.classList.toggle('on',i===state.topic));
+}
+function resetTopicState(){ state.cardIdx=0; state.flipped=false; state.quizIdx=0; state.quizAnswered=false; state.quizScore=0; }
+
+function esc(s){return s;} // content is trusted (authored above)
+
+function render(){
+  const t=TOPICS[state.topic];
+  let head=`<div class="topic-head"><div class="eyebrow"><b>${t.code}</b> · Topic ${state.topic+1} of ${TOPICS.length}</div><h2>${t.title}</h2><p class="sub">${t.sub}</p></div>`;
+  let body='';
+  if(state.mode==='notes')  body=renderNotes(t);
+  if(state.mode==='cards')  body=renderCards(t);
+  if(state.mode==='quiz')   body=renderQuiz(t);
+  $main.innerHTML=head+body;
+  if(state.mode==='cards') wireCards();
+  if(state.mode==='quiz')  wireQuiz();
+}
+
+/* -------- Notes -------- */
+function renderNotes(t){
+  let html='<div class="notes">';
+  t.notes.forEach(n=>{
+    const warn=/⚠/.test((n.items||[]).join(''))?' warn':'';
+    html+=`<div class="note-card${warn}"><h3>${n.h}</h3>`;
+    if(n.matrix){ html+=matrixHTML(); }
+    if(n.items){ html+='<ul>'+n.items.map(li=>`<li>${li}</li>`).join('')+'</ul>'; }
+    if(n.sql){ html+=`<div class="pre-label">${n.label||'SQL'}</div><pre class="sql">${n.sql}</pre>`; }
+    html+='</div>';
+  });
+  return html+'</div>';
+}
+function matrixHTML(){
+  const P='<td class="cell-poss">Possible</td>', V='<td class="cell-prev">Prevented</td>';
+  return `<table class="matrix">
+    <tr><th>Isolation Level</th><th>Lost Update</th><th>Dirty Read</th><th>Non-Repeatable</th><th>Phantom</th></tr>
+    <tr><td>Read Uncommitted</td>${P}${P}${P}${P}</tr>
+    <tr><td>Read Committed</td>${P}${V}${P}${P}</tr>
+    <tr><td>Repeatable Read</td><td class="cell-part">Prevented if row locked</td>${V}${V}<td class="cell-part">Possible if Tx writes</td></tr>
+    <tr><td>Serializable</td>${V}${V}${V}${V}</tr>
+  </table>`;
+}
+
+/* -------- Flashcards -------- */
+function renderCards(t){
+  const c=t.cards[state.cardIdx];
+  return `<div class="fc-stage">
+    <div class="fc-counter">Card <b>${state.cardIdx+1}</b> / ${t.cards.length}</div>
+    <div class="flashcard${state.flipped?' flipped':''}" id="flashcard">
+      <div class="fc-inner">
+        <div class="fc-face fc-front"><div class="lbl">Question</div><div class="q">${c.q}</div><div style="flex:1"></div><div class="fc-hint">click / space to reveal</div></div>
+        <div class="fc-face fc-back"><div class="lbl">Answer</div><div class="a">${c.a}</div></div>
+      </div>
+    </div>
+    <div class="fc-nav">
+      <button id="prevCard" ${state.cardIdx===0?'disabled':''}>← Prev</button>
+      <button id="flipCard" class="primary">Flip</button>
+      <button id="nextCard" ${state.cardIdx===t.cards.length-1?'disabled':''}>Next →</button>
+    </div>
+  </div>`;
+}
+function wireCards(){
+  const t=TOPICS[state.topic];
+  const fc=document.getElementById('flashcard');
+  const flip=()=>{ state.flipped=!state.flipped; fc.classList.toggle('flipped'); };
+  fc.onclick=flip;
+  document.getElementById('flipCard').onclick=(e)=>{e.stopPropagation();flip();};
+  document.getElementById('prevCard').onclick=(e)=>{e.stopPropagation(); if(state.cardIdx>0){state.cardIdx--;state.flipped=false;render();wireCards();}};
+  document.getElementById('nextCard').onclick=(e)=>{e.stopPropagation(); if(state.cardIdx<t.cards.length-1){state.cardIdx++;state.flipped=false;render();wireCards();}};
+}
+
+/* -------- Quiz -------- */
+function renderQuiz(t){
+  if(state.quizIdx>=t.quiz.length){
+    const pct=Math.round(state.quizScore/t.quiz.length*100);
+    return `<div class="quiz"><div class="quiz-done">
+      <div class="big">${state.quizScore}/${t.quiz.length}</div>
+      <p>${pct}% on ${t.title}. ${pct===100?'Flawless.':pct>=67?'Solid — review the misses.':'Worth another pass through the notes.'}</p>
+      <button id="retryQuiz">Retry this quiz</button>
+    </div></div>`;
+  }
+  const q=t.quiz[state.quizIdx];
+  const keys=['A','B','C','D'];
+  let opts=q.o.map((o,i)=>`<button class="q-opt" data-i="${i}"><span class="key">${keys[i]}</span><span>${o}</span></button>`).join('');
+  return `<div class="quiz">
+    <div class="q-progress"><span>Question <b>${state.quizIdx+1}</b> / ${t.quiz.length}</span><span>Score <b>${state.quizScore}</b></span></div>
+    <div class="q-card">
+      <div class="q-text">${q.q}</div>
+      <div class="q-opts" id="qOpts">${opts}</div>
+      <div class="q-explain" id="qExplain"><b>Why:</b> ${q.e}</div>
+      <div class="q-foot">
+        <span class="q-score">${state.quizIdx+1===t.quiz.length?'Last question':''}</span>
+        <button class="q-next" id="qNext" disabled>${state.quizIdx+1===t.quiz.length?'See result':'Next question'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+function wireQuiz(){
+  const t=TOPICS[state.topic];
+  if(state.quizIdx>=t.quiz.length){
+    document.getElementById('retryQuiz').onclick=()=>{state.quizIdx=0;state.quizScore=0;state.quizAnswered=false;render();wireQuiz();};
+    return;
+  }
+  const q=t.quiz[state.quizIdx];
+  const opts=[...document.querySelectorAll('.q-opt')];
+  opts.forEach(btn=>{
+    btn.onclick=()=>{
+      if(state.quizAnswered) return;
+      state.quizAnswered=true;
+      const chosen=+btn.dataset.i;
+      opts.forEach(b=>{ b.disabled=true;
+        const i=+b.dataset.i;
+        if(i===q.a) b.classList.add('correct');
+        if(i===chosen && chosen!==q.a) b.classList.add('wrong');
+      });
+      if(chosen===q.a) state.quizScore++;
+      document.getElementById('qExplain').classList.add('show');
+      document.getElementById('qNext').disabled=false;
+    };
+  });
+  document.getElementById('qNext').onclick=()=>{
+    state.quizIdx++; state.quizAnswered=false; render(); wireQuiz();
+  };
+}
+
+/* -------- Keyboard -------- */
+document.addEventListener('keydown',e=>{
+  if(state.mode==='cards'){
+    const t=TOPICS[state.topic];
+    if(e.code==='Space'){e.preventDefault(); state.flipped=!state.flipped; const fc=document.getElementById('flashcard'); if(fc)fc.classList.toggle('flipped');}
+    if(e.key==='ArrowRight'&&state.cardIdx<t.cards.length-1){state.cardIdx++;state.flipped=false;render();wireCards();}
+    if(e.key==='ArrowLeft'&&state.cardIdx>0){state.cardIdx--;state.flipped=false;render();wireCards();}
+  }
+});
+
+render();
+</script>
+</body>
+</html>
